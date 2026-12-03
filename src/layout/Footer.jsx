@@ -32,9 +32,10 @@ const Footer = () => (
             {s.label === "X" ? "Twitter (X)" : s.label}
           </a>
         ))}
+        {/* Resume link hidden for now
         <a href={profile.resume} download="Timilehin Kazeem - Resume" className="dashed-underline">
           Resume
-        </a>
+        </a> */}
       </div>
       {lastUpdated && (
         <p className="font-mono text-[13px] font-semibold uppercase opacity-60">Last updated: {lastUpdated}</p>

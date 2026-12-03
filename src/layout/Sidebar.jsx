@@ -16,6 +16,7 @@ const NameBlock = () => (
     <StaggerItem as="p" className="meta">
       Portfolio '26
     </StaggerItem>
+    {/* Resume link hidden for now
     <StaggerItem className="mt-1">
       <a
         href={profile.resume}
@@ -24,7 +25,7 @@ const NameBlock = () => (
       >
         Resume
       </a>
-    </StaggerItem>
+    </StaggerItem> */}
   </Stagger>
 );
 
