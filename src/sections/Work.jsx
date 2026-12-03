@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, LayoutList, Rows3 } from "lucide-react";
 import { projects } from "@/data/content";
+import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 
 const ROW_H = 20; // px per digit in the rolling counter
 
@@ -63,7 +64,7 @@ const Counter = ({ active }) => (
 );
 
 const Details = ({ project }) => (
-  <div className="flex w-full flex-col gap-2 min-[1440px]:absolute min-[1440px]:left-[650px] min-[1440px]:top-0 min-[1440px]:w-[320px]">
+  <Reveal delay={0.15} className="flex w-full flex-col gap-2 min-[1440px]:absolute min-[1440px]:left-[650px] min-[1440px]:top-0 min-[1440px]:w-[320px]">
     <a href={project.link} target="_blank" rel="noopener noreferrer" className="self-start">
       <span className="inline-flex items-center gap-1.5">
         <span className="dashed-underline text-[20px] font-semibold leading-[26px]">{project.title}</span>
@@ -82,7 +83,7 @@ const Details = ({ project }) => (
         </a>
       )}
     </div>
-  </div>
+  </Reveal>
 );
 
 const Gallery = ({ project }) => {
@@ -142,7 +143,7 @@ const Work = () => {
     <section id="work" className="mt-20 flex flex-col items-start gap-4 scroll-mt-4 md:scroll-mt-8">
       {/* Sticky, blurred section bar spanning the viewport */}
       <div className="sticky top-0 z-30 mx-[calc(50%-50vw)] -mb-4 -mt-4 w-screen bg-background/70 pb-4 pt-4 backdrop-blur-[32px] md:-mt-8 md:pt-8">
-        <div className="mx-auto flex w-full items-center justify-between px-6 md:w-[610px] md:px-0">
+        <Reveal delay={0.3} className="mx-auto flex w-full items-center justify-between px-6 md:w-[610px] md:px-0">
           <h2 className="section-title">Work</h2>
           <button
             type="button"
@@ -153,13 +154,13 @@ const Work = () => {
           >
             {listMode ? <Rows3 className="h-5 w-5" strokeWidth={1.75} /> : <LayoutList className="h-5 w-5" strokeWidth={1.75} />}
           </button>
-        </div>
+        </Reveal>
       </div>
 
       {listMode ? (
-        <ul className="w-full divide-y divide-border border-y border-border animate-fade-in">
+        <Stagger as="ul" stagger={0.05} className="w-full divide-y divide-border border-y border-border">
           {projects.map((p) => (
-            <li key={p.slug}>
+            <StaggerItem as="li" key={p.slug}>
               <a
                 href={p.link}
                 target="_blank"
@@ -172,9 +173,9 @@ const Work = () => {
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       ) : (
         <div ref={rowsRef} className="relative flex w-full flex-col gap-20">
           <Counter active={active} />
@@ -186,7 +187,9 @@ const Work = () => {
               className="scroll-mt-14 md:scroll-mt-[72px]"
             >
               <div className="relative flex w-full flex-col gap-6">
-                <Gallery project={p} />
+                <Reveal>
+                  <Gallery project={p} />
+                </Reveal>
                 <Details project={p} />
               </div>
             </div>
@@ -194,14 +197,16 @@ const Work = () => {
         </div>
       )}
 
+      <Reveal className="mt-8">
       <a
         href="https://github.com/OluwatimilehinK?tab=repositories"
         target="_blank"
         rel="noopener noreferrer"
-        className="dashed-underline mt-8 text-[14px] font-medium"
+        className="dashed-underline text-[14px] font-medium"
       >
         More on GitHub
       </a>
+      </Reveal>
     </section>
   );
 };

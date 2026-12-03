@@ -126,7 +126,7 @@ export const strengths = [
 
 // About page headline (taken from the closing lines of the bio; edit freely).
 export const aboutHeadline = {
-  lines: ["Learn. Unlearn. Build. Eat. Sleep.", "Repeat."],
+  lines: ["Learn. Unlearn. Build. Eat.", "Sleep. Repeat."],
   sub: "Still growing, still building.",
 };
 
@@ -134,7 +134,8 @@ export const aboutHeadline = {
 export const education = [
   { title: "Cyber Security Science", place: "LAUTECH", period: "2020 – 2025" },
   { title: "Web development", place: "SQI College of ICT", period: "2023 – 2024" },
-  { title: "Frontend development scholarship", place: "BuildUpNG", period: "2025 – 2026" },
+  { title: "Frontend development", place: "BuildUpNG", period: "2025 – 2026" },
+  { title: "Software development", place: "TS Academy", period: "2026 - Present" },
 ];
 
 // Two picture frames on the About page: one after the 3rd paragraph, one at the end of the story.

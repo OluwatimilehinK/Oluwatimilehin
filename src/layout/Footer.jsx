@@ -1,4 +1,5 @@
 import { profile, socials } from "@/data/content";
+import { Reveal } from "@/components/Reveal";
 
 /* global __BUILD_DATE__ */
 const lastUpdated =
@@ -14,7 +15,7 @@ const lastUpdated =
     : null;
 
 const Footer = () => (
-  <footer id="contact" className="mt-10 flex w-full flex-col gap-6 rounded-[32px] bg-card p-6">
+  <Reveal as="footer" id="contact" className="mt-10 flex w-full flex-col gap-6 rounded-[32px] bg-card p-6">
     <p className="text-[15px] font-medium leading-6">
       Let's build something great. <span className="text-muted-foreground">Have a project in mind? I'd love to hear about it.</span>
     </p>
@@ -49,7 +50,7 @@ const Footer = () => (
         </button>
       </div>
     </div>
-  </footer>
+  </Reveal>
 );
 
 export default Footer;

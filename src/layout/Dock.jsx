@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { Home, MessageSquareMore, User } from "lucide-react";
 import { Link, useRouter } from "@/router";
 
@@ -23,7 +24,12 @@ const Dock = ({ onOpenChat, chatOpen }) => {
         aria-label="Main navigation"
         className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center"
       >
-        <div className="pointer-events-auto relative flex items-center gap-0.5">
+        <motion.div
+          initial={{ opacity: 0, y: 60 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-auto relative flex items-center gap-0.5"
+        >
           <div className="absolute left-1/2 top-1/2 h-10 w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-card" />
           {items.map(({ id, label, icon: Icon, to, onClick }) => {
             const isActive = current === id;
@@ -49,7 +55,7 @@ const Dock = ({ onOpenChat, chatOpen }) => {
               </div>
             );
           })}
-        </div>
+        </motion.div>
       </nav>
     </>
   );
