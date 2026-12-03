@@ -86,6 +86,101 @@ const Details = ({ project }) => (
   </Reveal>
 );
 
+// Open-laptop mockup drawn in CSS: dark bezel with a camera, the screenshot as
+// the screen, and an aluminium base with a thumb notch. Sizes are in % so it
+// scales with the card.
+const Glow = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 opacity-60"
+    style={{ background: "radial-gradient(60% 55% at 50% 45%, rgb(148 163 184 / 0.14), transparent 70%)" }}
+  />
+);
+
+// Tablet / phone: one dark bezel around the screen. Height-driven so it always fits
+// the card; the screen takes the screenshot's own shape, so nothing is cut or boxed.
+const Handheld = ({ src, ratio, phone }) => (
+  <div className="absolute inset-0 flex items-center justify-center">
+    <Glow />
+    <div
+      className={`relative border border-[#3a3a40] bg-[#0b0b0d] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 ${
+        phone ? "h-[86%] rounded-[32px] p-[7px]" : "h-[80%] rounded-[20px] p-[10px]"
+      }`}
+    >
+      <div
+        className={`relative h-full overflow-hidden bg-black ${phone ? "rounded-[25px]" : "rounded-[10px]"}`}
+        style={{ aspectRatio: ratio }}
+      >
+        <img src={src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+        {phone && (
+          <span aria-hidden="true" className="absolute left-1/2 top-[2%] h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
+        )}
+      </div>
+      {!phone && (
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-[4px] h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-[#2a2a30]"
+        />
+      )}
+    </div>
+  </div>
+);
+
+// Picks the frame from the screenshot's shape (or `device` in content.js):
+// wide → laptop, squarish → tablet, tall → phone.
+const deviceFor = (ratio) => (ratio >= 1.6 ? "laptop" : ratio >= 0.9 ? "tablet" : "phone");
+
+const Device = ({ image }) => {
+  const { src, device } = typeof image === "string" ? { src: image } : image;
+  const [ratio, setRatio] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    const img = new Image();
+    img.onload = () => live && setRatio(img.naturalWidth / img.naturalHeight);
+    img.src = src;
+    return () => {
+      live = false;
+    };
+  }, [src]);
+
+  if (!ratio) return null; // card background shows until the size is known
+  const kind = device ?? deviceFor(ratio);
+  if (kind === "laptop") return <Laptop src={src} />;
+  return <Handheld src={src} ratio={ratio} phone={kind === "phone"} />;
+};
+
+const Laptop = ({ src }) => (
+  <div className="absolute inset-0 flex items-center justify-center">
+    <Glow />
+    <div className="relative w-[78%] transition-transform duration-500 ease-out group-hover:-translate-y-1.5">
+      {/* lid */}
+      <div className="relative rounded-t-[14px] rounded-b-[4px] border border-[#3a3a40] bg-[#0b0b0d] p-[2.2%] pt-[3%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)]">
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-[1.1%] h-[5px] w-[5px] -translate-x-1/2 rounded-full bg-[#2a2a30] ring-1 ring-[#3a3a40]"
+        />
+        {/* screen matches the screenshots' ~2:1 shape; object-contain keeps the whole image visible */}
+        <div className="aspect-[1900/970] overflow-hidden rounded-[3px] bg-black">
+          <img src={src} alt="" loading="lazy" className="h-full w-full object-contain" />
+        </div>
+      </div>
+      {/* base */}
+      <div
+        className="relative -mx-[9%] h-[14px] rounded-b-[14px] rounded-t-[2px] sm:h-[16px]"
+        style={{ background: "linear-gradient(to bottom, #55555c, #2a2a2f 55%, #18181b)" }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-0 h-[5px] w-[16%] -translate-x-1/2 rounded-b-[6px] bg-[#1c1c20]"
+        />
+      </div>
+      {/* contact shadow */}
+      <div aria-hidden="true" className="absolute -bottom-3 -left-[6%] -right-[6%] -z-[1] h-4 rounded-[50%] bg-black/40 blur-md" />
+    </div>
+  </div>
+);
+
 const Gallery = ({ project }) => {
   const single = project.images.length === 1;
   return (
@@ -98,21 +193,14 @@ const Gallery = ({ project }) => {
       className="block w-full"
     >
       <div className="no-scrollbar flex w-full gap-3 overflow-x-auto overscroll-x-contain">
-        {project.images.map((src) => (
+        {project.images.map((image) => (
           <div
-            key={src}
+            key={image.src ?? image}
             className={`group relative shrink-0 overflow-hidden rounded-[24px] bg-card ${
               single ? "w-full" : "w-[85%] sm:w-[480px]"
             } aspect-[610/400]`}
           >
-            <div className="absolute inset-x-6 bottom-0 top-8 overflow-hidden rounded-t-[14px] border border-b-0 border-border shadow-2xl shadow-black/30 transition-transform duration-500 ease-out group-hover:-translate-y-2 sm:inset-x-10 sm:top-10">
-              <img
-                src={src}
-                alt=""
-                loading="lazy"
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
+            <Device image={image} />
           </div>
         ))}
       </div>
