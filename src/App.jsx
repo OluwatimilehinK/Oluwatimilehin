@@ -10,6 +10,7 @@ import About from "./sections/About"
 import ChatWidget from "./components/ChatWidget"
 import AskCard from "./components/AskCard"
 import ThemeToggle from "./components/ThemeToggle"
+import DotField from "./components/DotField"
 
 const pages = {
   "/": {
@@ -41,6 +42,7 @@ const App = () => {
   return (
     // overflow-x-clip (not hidden) so the sticky Work bar still works
     <div className="relative min-h-screen overflow-x-clip">
+      <DotField />
       <Sidebar />
       <div className="fixed right-6 top-6 z-40">
         <ThemeToggle />

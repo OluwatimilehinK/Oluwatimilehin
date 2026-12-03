@@ -54,9 +54,6 @@
 
   body {
     background-color: var(--color-background);
-    background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
-    background-size: 20px 20px;
-    background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -71,6 +68,32 @@
 }
 
 @layer components {
+  /* Dot grid shown only in the side areas; the 610px content column stays clean.
+     Dots fade out over the 40px before the column on each side. */
+  .dot-field {
+    position: fixed;
+    inset: 0;
+    z-index: -20;
+    pointer-events: none;
+    background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  @media (min-width: 768px) {
+    .dot-field {
+      --mask: linear-gradient(
+        to right,
+        #000 0,
+        #000 calc(50% - 345px),
+        transparent calc(50% - 305px),
+        transparent calc(50% + 305px),
+        #000 calc(50% + 345px),
+        #000 100%
+      );
+      -webkit-mask-image: var(--mask);
+      mask-image: var(--mask);
+    }
+  }
+
   .glass {
     background-color: var(--color-background);
     border: 1px solid var(--color-border);
