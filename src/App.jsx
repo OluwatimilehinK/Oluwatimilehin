@@ -13,7 +13,7 @@ import ThemeToggle from "./components/ThemeToggle"
 
 const pages = {
   "/": {
-    title: "Timilehin Kazeem — Frontend Engineer",
+    title: "Oluwatimilehin Kazeem — Frontend Engineer portfolio '26",
     content: (
       <>
         <Intro />
@@ -23,7 +23,7 @@ const pages = {
     ),
   },
   "/about": {
-    title: "About — Timilehin Kazeem",
+    title: "About — Oluwatimilehin Kazeem",
     content: <About />,
   },
 }
