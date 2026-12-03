@@ -1,7 +1,7 @@
 // All page content lives here so sections stay purely presentational.
 
 export const profile = {
-  name: "Timilehin Kazeem",
+  name: "Oluwatimilehin Kazeem",
   role: "Software Engineer",
   focus: "Frontend · React",
   location: "Based in Nigeria",
