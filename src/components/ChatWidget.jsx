@@ -1,47 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, X, Send, Loader2, Trash2 } from "lucide-react";
+import { X, Send, Loader2, Trash2 } from "lucide-react";
 
 const STORAGE_KEY = "timilehin-chat-history-v1";
-const STORAGE_POS_KEY = "timilehin-chat-pos-v1";
-
-const DRAG_THRESHOLD = 5; // px of pointer travel before a press becomes a drag
-const ICON_GAP = 8; // px between icon and chat panel
-const VIEWPORT_MARGIN = 12; // px keep-out from viewport edges
-
-const getIconSize = () =>
-  typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches ? 56 : 48;
-
-const clampPos = (p, size) => {
-  if (typeof window === "undefined") return p;
-  return {
-    x: Math.max(VIEWPORT_MARGIN, Math.min(window.innerWidth - size - VIEWPORT_MARGIN, p.x)),
-    y: Math.max(VIEWPORT_MARGIN, Math.min(window.innerHeight - size - VIEWPORT_MARGIN, p.y)),
-  };
-};
-
-const getDefaultPos = () => {
-  if (typeof window === "undefined") return { x: 0, y: 0 };
-  const size = getIconSize();
-  // Same offsets as the original bottom-4/right-4 (mobile) and bottom-6/right-6 (desktop).
-  const margin = size === 56 ? 24 : 16;
-  return {
-    x: window.innerWidth - size - margin,
-    y: window.innerHeight - size - margin,
-  };
-};
-
-const loadPos = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_POS_KEY);
-    if (!raw) return null;
-    const p = JSON.parse(raw);
-    if (typeof p?.x === "number" && typeof p?.y === "number") return p;
-  } catch {
-    // Corrupt entry — fall back to default.
-  }
-  return null;
-};
-
 const SUGGESTIONS = [
   "Explain React hooks in simple terms",
   "Tell me about Timilehin's projects",
@@ -69,8 +29,7 @@ const loadStored = () => {
   return null;
 };
 
-const ChatWidget = () => {
-  const [open, setOpen] = useState(false);
+const ChatWidget = ({ open, onClose }) => {
   const [messages, setMessages] = useState(() => loadStored() ?? [INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -84,110 +43,6 @@ const ChatWidget = () => {
 
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
-
-  // Draggable icon position. Restore saved spot (clamped to current viewport) or default to bottom-right.
-  const [pos, setPos] = useState(() => {
-    if (typeof window === "undefined") return { x: 0, y: 0 };
-    const saved = loadPos();
-    return saved ? clampPos(saved, getIconSize()) : getDefaultPos();
-  });
-
-  // Keep the icon on-screen when the viewport shrinks.
-  useEffect(() => {
-    const onResize = () => setPos((p) => clampPos(p, getIconSize()));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  const dragRef = useRef(null);
-
-  const handlePointerDown = (e) => {
-    if (e.button !== undefined && e.button !== 0) return; // primary button / touch only
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: pos.x,
-      origY: pos.y,
-      lastPos: pos,
-      moved: false,
-    };
-  };
-
-  const handlePointerMove = (e) => {
-    const d = dragRef.current;
-    if (!d) return;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
-    if (!d.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-    d.moved = true;
-    const next = clampPos({ x: d.origX + dx, y: d.origY + dy }, getIconSize());
-    d.lastPos = next;
-    setPos(next);
-  };
-
-  const handlePointerUp = (e) => {
-    const d = dragRef.current;
-    dragRef.current = null;
-    if (!d) return;
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // Capture may already be released — ignore.
-    }
-    if (d.moved) {
-      try {
-        localStorage.setItem(STORAGE_POS_KEY, JSON.stringify(d.lastPos));
-      } catch {
-        // localStorage may be unavailable — drag still works in-memory.
-      }
-    } else {
-      setOpen((o) => !o);
-    }
-  };
-
-  const handleIconKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setOpen((o) => !o);
-    }
-  };
-
-  // Anchor the panel next to the icon, picking the side with more space.
-  const getPanelStyle = () => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const size = getIconSize();
-    const isDesktop = vw >= 640;
-
-    const placeAbove = pos.y + size / 2 > vh / 2;
-    const placeLeftOfIcon = pos.x + size / 2 > vw / 2;
-
-    const availableHeight = placeAbove
-      ? pos.y - ICON_GAP - VIEWPORT_MARGIN
-      : vh - (pos.y + size) - ICON_GAP - VIEWPORT_MARGIN;
-    const height = Math.max(240, Math.min(560, availableHeight));
-
-    const vertical = placeAbove
-      ? { bottom: vh - pos.y + ICON_GAP }
-      : { top: pos.y + size + ICON_GAP };
-
-    if (!isDesktop) {
-      return {
-        left: VIEWPORT_MARGIN,
-        right: VIEWPORT_MARGIN,
-        ...vertical,
-        height,
-      };
-    }
-
-    const width = Math.min(380, vw - VIEWPORT_MARGIN * 2);
-    const horizontal = placeLeftOfIcon
-      ? { right: vw - (pos.x + size) }
-      : { left: pos.x };
-
-    return { ...horizontal, ...vertical, width, height };
-  };
 
   // Persist messages (skip the lone welcome state).
   useEffect(() => {
@@ -212,8 +67,14 @@ const ChatWidget = () => {
   }, [messages, loading, typingState]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   // Typewriter advance loop. Reveals a few characters at a time until caught up,
   // then clears typingState (which removes the caret).
@@ -338,39 +199,28 @@ const ChatWidget = () => {
 
   return (
     <>
-      {/* Floating Toggle Button — draggable */}
-      <button
-        type="button"
-        aria-label={open ? "Close chat" : "Open chat"}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onKeyDown={handleIconKeyDown}
-        style={{ position: "fixed", left: pos.x, top: pos.y, touchAction: "none" }}
-        className="z-50 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-grab active:cursor-grabbing select-none"
-      >
-        {open ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />}
-        {!open && (
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-        )}
-      </button>
-
-      {/* Chat Panel — anchored adjacent to the (possibly dragged) icon */}
+      {/* Chat panel: bottom sheet above the dock on small screens, bottom-left card on wide ones */}
       {open && (
         <div
-          style={{ position: "fixed", ...getPanelStyle() }}
-          className="z-50 glass rounded-2xl glow-border flex flex-col overflow-hidden animate-fade-in"
+          role="dialog"
+          aria-label="Chat with Timilehin's AI assistant"
+          className="fixed inset-x-3 bottom-24 z-50 h-[min(560px,calc(100dvh-8rem))] min-[1100px]:inset-x-auto min-[1100px]:left-6 min-[1100px]:bottom-6 min-[1100px]:w-[400px] min-[1100px]:h-[min(600px,calc(100dvh-3rem))] glass rounded-[32px] shadow-2xl shadow-black/40 flex flex-col overflow-hidden animate-fade-in"
         >
           {/* Header */}
-          <div className="px-4 py-3 border-b border-border/50 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-primary/20 flex items-center justify-center">
-              <MessageCircle className="w-4 h-4 text-primary" />
-            </div>
+          <div className="px-4 py-3 border-b border-border flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="w-8 h-8 rounded-full flex-shrink-0"
+              style={{
+                background:
+                  "conic-gradient(from 200deg, #a5b4fc, #f0abfc, #fda4af, #fde68a, #a7f3d0, #a5b4fc)",
+                filter: "saturate(0.7)",
+              }}
+            />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold leading-tight">Ask anything</p>
+              <p className="text-sm font-semibold leading-tight">Ask Timilehin</p>
               <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                <span className="w-1.5 h-1.5 bg-success rounded-full" />
                 Online
               </p>
             </div>
@@ -383,6 +233,15 @@ const ChatWidget = () => {
               className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <Trash2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Close chat"
+              title="Close"
+              onClick={onClose}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface transition-all"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
 

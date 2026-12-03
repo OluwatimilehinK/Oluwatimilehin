@@ -1,31 +1,51 @@
 @import 'tailwindcss';
 
+/* Palette follows the reference design. Dark is the default; [data-theme="light"] on <html> swaps it. */
 @theme {
-  --color-background: #0f1418;
-  --color-foreground: #f0f2f5;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Kode Mono", ui-monospace, monospace;
 
-  --color-card: #141a1f;
+  --color-background: #17171a;   /* bg-main */
+  --color-card: #101012;         /* bg-secondary */
+  --color-surface: #1a1a1a;      /* bg-tertiary */
+  --color-foreground: #f3f6f8;   /* text-primary */
+  --color-muted-foreground: #94a3b8; /* text-secondary */
+  --color-border: #2d2d2d;
+  --color-border-strong: #f3f6f8; /* border-active */
+  --color-inverse: #f3f6f8;      /* bg-on-colour */
+  --color-inverse-foreground: #0f0f0f;
 
-  --color-primary: #20b2a6;
+  --color-primary: #f3f6f8;
+  --color-primary-foreground: #0f0f0f;
+  --color-success: #48ba77;
+  --color-dot: #26262b;
+}
+
+[data-theme="light"] {
+  --color-background: #ffffff;
+  --color-card: #f3f6f8;
+  --color-surface: #f3f6f8;
+  --color-foreground: #232323;
+  --color-muted-foreground: #475569;
+  --color-border: #e2e8f0;
+  --color-border-strong: #232323;
+  --color-inverse: #232323;
+  --color-inverse-foreground: #ffffff;
+
+  --color-primary: #232323;
   --color-primary-foreground: #ffffff;
-
-  --color-secondary: #1f2830;
-  --color-secondary-foreground: #20b2a6;
-
-  --color-muted: #252e37;
-  --color-muted-foreground: #7a8491;
-
-  --color-border: #242b32;
-
-  --radius: 0.75rem;
-
-  --color-highlight: #f5a623;
-  --color-surface: #1a2329;
+  --color-dot: #e2e8f0;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
   }
 
   button {
@@ -34,171 +54,128 @@
 
   body {
     background-color: var(--color-background);
+    background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-attachment: fixed;
     color: var(--color-foreground);
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 24px;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  .font-serif {
-    font-family: "Playfair Display", serif;
+  ::selection {
+    background: var(--color-inverse);
+    color: var(--color-inverse-foreground);
   }
 }
 
 @layer components {
   .glass {
-    background-color: color-mix(in srgb, var(--color-surface) 50%, transparent);
-    backdrop-filter: blur(16px);
-    border: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
   }
 
-  .glass-strong {
-    background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
-    backdrop-filter: blur(24px);
-    border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  /* Section titles: WORK, MY STRENGTH, ... */
+  .section-title {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 19.2px;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
   }
 
-  .glow-text {
-    text-shadow: 0 0 30px
-      color-mix(in srgb, var(--color-primary) 50%, transparent);
+  /* Small uppercase meta labels */
+  .meta {
+    font-size: 12px;
+    line-height: 18px;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
   }
 
-  .glow-border {
-    box-shadow: 0 0 20px
-        color-mix(in srgb, var(--color-primary) 20%, transparent),
-      inset 0 0 20px color-mix(in srgb, var(--color-primary) 5%, transparent);
+  .dashed-underline {
+    padding-bottom: 2px;
+    background-image: linear-gradient(to right, var(--color-border-strong) 50%, transparent 50%);
+    background-position: 0 100%;
+    background-repeat: repeat-x;
+    background-size: 6px 1px;
+    transition: opacity 150ms ease;
+  }
+  a.dashed-underline:hover,
+  a:hover > .dashed-underline {
+    opacity: 0.7;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
 @layer utilities {
-  @keyframes fade-in {
+  @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(20px);
-      filter: blur(10px);
+      transform: translateY(32px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
-      filter: blur(0);
     }
   }
-
-  @keyframes slow-drift {
-    0%,
-    100% {
-      transform: translate(0, 0);
-    }
-    25% {
-      transform: translate(20px, -30px);
-    }
-    50% {
-      transform: translate(-15px, -20px);
-    }
-    75% {
-      transform: translate(30px, 10px);
-    }
+  .animate-rise {
+    animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  @keyframes float {
-    0%,
-    100% {
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
       transform: translateY(0);
     }
-    50% {
-      transform: translateY(-10px);
-    }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.4s ease-out both;
   }
 
   @keyframes marquee {
-    0% {
+    from {
       transform: translateX(0);
     }
-    100% {
+    to {
       transform: translateX(-50%);
     }
   }
-
-  .animate-fade-in {
-    animation: fade-in 0.8s ease-out both;
-  }
-
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
-  }
-
   .animate-marquee {
     animation: marquee 30s linear infinite;
   }
 
-  .animation-delay-100 {
-    animation-delay: 100ms;
-  }
-
-  .animation-delay-200 {
-    animation-delay: 200ms;
-  }
-
-  .animation-delay-300 {
-    animation-delay: 300ms;
-  }
-
-  .animation-delay-400 {
-    animation-delay: 400ms;
-  }
-
-  .animation-delay-500 {
-    animation-delay: 500ms;
-  }
-
-  .animation-delay-600 {
-    animation-delay: 600ms;
-  }
-
-  .animation-delay-800 {
-    animation-delay: 800ms;
-  }
-
-  @keyframes animated-border {
-    0% {
-      stroke-dashoffset: 400;
+  @media (prefers-reduced-motion: reduce) {
+    .animate-rise,
+    .animate-fade-in,
+    .animate-marquee {
+      animation: none;
     }
-    100% {
-      stroke-dashoffset: -550;
+    html {
+      scroll-behavior: auto;
     }
-  }
-
-  .group:hover .animated-border-path {
-    animation: animated-border 1.5s linear infinite;
-  }
-
-  .animated-border:hover {
-    background-color: color-mix(in srgb, #26c4b8 15%, transparent);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 0 20px color-mix(in srgb, #26c4b8 20%, transparent);
-  }
-
-  .timeline-glow {
-    box-shadow: 0 0 40px
-        color-mix(in srgb, var(--color-primary) 35%, transparent),
-      0 0 80px color-mix(in srgb, var(--color-primary) 25%, transparent);
   }
 
   .chat-scroll {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-primary) 30%, transparent) transparent;
+    scrollbar-color: var(--color-border) transparent;
     scrollbar-gutter: stable;
   }
   .chat-scroll::-webkit-scrollbar {
     width: 6px;
   }
-  .chat-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
   .chat-scroll::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+    background: var(--color-border);
     border-radius: 9999px;
-    transition: background 0.2s ease;
-  }
-  .chat-scroll::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--color-primary) 60%, transparent);
   }
 }

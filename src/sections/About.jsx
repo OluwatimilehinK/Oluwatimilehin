@@ -1,104 +1,97 @@
-import { Code2, Lightbulb, Rocket, Users } from "lucide-react";
+import { aboutHeadline, aboutImages, bio, education, experiences, tools } from "@/data/content";
 
-const highlights = [
-  {
-    icon: Code2,
-    title: "Clean Code",
-    description:
-      "Writing maintainable, scalable code that stands the test of time.",
-  },
-  {
-    icon: Rocket,
-    title: "Performance",
-    description:
-      "Optimizing for speed and delivering lightning-fast user experiences.",
-  },
-  {
-    icon: Users,
-    title: "Collaboration",
-    description: "Working closely with teams to bring ideas to life.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Innovation",
-    description:
-      "Staying ahead with the latest technologies and best practices.",
-  },
-];
+// Rounded frame between story paragraphs; empty until a photo is set in content.js.
+const Frame = ({ src }) => (
+  <div className="my-6 aspect-[610/212] w-full overflow-hidden rounded-[24px] border border-border">
+    {src && <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />}
+  </div>
+);
 
- const About = () => {
-  return (
-    <section id="about" className="py-16 sm:py-24 lg:py-32 relative overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-10 sm:gap-12 lg:gap-16 items-center">
-          {/* Left Column */}
-          <div className="space-y-6 sm:space-y-8">
-            <div className="animate-fade-in">
-              <span className="text-secondary-foreground text-xs sm:text-sm font-medium tracking-wider uppercase">
-                About Me
-              </span>
-            </div>
+// Row with a hairline "leader" running between the label and the date.
+const LeaderRow = ({ left, right, className = "" }) => (
+  <div className={`flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3 ${className}`}>
+    <span className="flex min-w-0 items-baseline gap-2">{left}</span>
+    <span aria-hidden="true" className="hidden h-px flex-1 bg-border sm:block" />
+    {right && <span className="shrink-0 font-medium tabular-nums">{right}</span>}
+  </div>
+);
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight animate-fade-in animation-delay-100 text-secondary-foreground">
-              Building the future,
-              <span className="font-serif italic font-normal text-white">
-                {" "}
-                one component at a time.
-              </span>
-            </h2>
+const About = () => (
+  <section id="about" className="animate-rise">
+    <h1 className="text-[20px] font-semibold leading-[26px]">
+      {aboutHeadline.lines.map((l) => (
+        <span key={l} className="block">
+          {l}
+        </span>
+      ))}
+      <span className="mt-1 block text-[15px] font-medium leading-6 text-muted-foreground">
+        {aboutHeadline.sub}
+      </span>
+    </h1>
 
-            <div className="space-y-4 text-sm sm:text-base text-muted-foreground animate-fade-in animation-delay-200">
-              <p>
-                I'm a passionate software engineer with over 3 years of
-                experience crafting digital products that make a difference. My
-                journey started with a curiosity for how things work on the web,
-                and it has evolved into a deep expertise in modern frontend
-                technologies.
-              </p>
-              <p>
-                I specialize in React, Javascript, and Tailwind CSS, building
-                everything from sleek landing pages to complex enterprise
-                applications. My approach combines technical excellence with a
-                keen eye for design and user experience.
-              </p>
-              <p>
-                When I'm not coding, you'll find me exploring new technologies,
-                contributing to open-source projects, or sharing knowledge with
-                the developer community.
-              </p>
-            </div>
+    {/* Education */}
+    <div className="mt-6 flex flex-col gap-4 border-y border-border py-5">
+      {education.map((e) => (
+        <LeaderRow
+          key={e.title}
+          left={
+            <>
+              <span className="shrink-0 font-semibold">{e.title}</span>
+              <span className="truncate text-[13px] text-muted-foreground">{e.place}</span>
+            </>
+          }
+          right={e.period}
+        />
+      ))}
+    </div>
 
-            <div className="glass rounded-2xl p-5 sm:p-6 glow-border animate-fade-in animation-delay-300">
-              <p className="text-base sm:text-lg font-medium italic text-foreground">
-                "My mission is to create digital experiences that are not just
-                functional, but truly delightful — products that users love to
-                use and developers love to maintain."
-              </p>
-            </div>
-          </div>
+    {/* Story */}
+    <div className="mt-10 flex flex-col gap-8 font-medium">
+      {bio.slice(0, 3).map((p) => (
+        <p key={p.slice(0, 32)}>{p}</p>
+      ))}
+      <Frame src={aboutImages[0]} />
+      {bio.slice(3).map((p) => (
+        <p key={p.slice(0, 32)}>{p}</p>
+      ))}
+      <Frame src={aboutImages[1]} />
+    </div>
 
-         {/* Right Column - Highlights */}
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-            {highlights.map((item, idx) => (
-              <div
-                key={idx}
-                className="glass p-5 sm:p-6 rounded-2xl animate-fade-in"
-                style={{ animationDelay: `${(idx + 1) * 100}ms` }}
-              >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3 sm:mb-4 hover:bg-primary/20">
-                  <item.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-                </div>
-                <h3 className="text-base sm:text-lg font-semibold mb-2">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
+    <h2 className="section-title mt-12">My tools</h2>
+    <ul className="mt-4 flex flex-wrap gap-3">
+      {tools.map((t) => (
+        <li
+          key={t.name}
+          title={t.name}
+          className="flex h-[60px] w-[60px] items-center justify-center rounded-2xl border border-border bg-white transition-transform hover:-translate-y-1"
+        >
+          <img src={t.logo} alt={t.name} loading="lazy" className="h-8 w-8" />
+        </li>
+      ))}
+    </ul>
 
-export default About
+    <h2 className="section-title mt-20">Past experiences</h2>
+    <div className="mt-5 flex flex-col gap-5">
+      {experiences.map((e) => (
+        <LeaderRow
+          key={`${e.company}-${e.period}`}
+          className="text-foreground/75 transition-colors hover:text-foreground"
+          left={
+            <>
+              <span className="shrink-0 font-semibold">{e.role}</span>
+              <span className="truncate text-muted-foreground">{e.company}</span>
+            </>
+          }
+          right={
+            <>
+              {e.period}
+              {e.current && <span className="ml-2 text-success">· Now</span>}
+            </>
+          }
+        />
+      ))}
+    </div>
+  </section>
+);
+
+export default About;

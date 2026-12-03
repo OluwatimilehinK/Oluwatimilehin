@@ -46,6 +46,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), devApiPlugin()],
+    // Shown as "Last updated" in the footer.
+    define: {
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
