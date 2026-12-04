@@ -31,7 +31,7 @@ export const projects = [
   },
   {
     slug: "crypto-tracker",
-    title: "Crypto Tracker",
+    title: "Crypto Tracker (Personal project)",
     tagline: "Real-time crypto prices and market trends",
     description:
       "A crypto tracking platform that lets users monitor real-time prices, market trends, and key data for top cryptocurrencies like Bitcoin and Ethereum.",
@@ -64,7 +64,7 @@ export const projects = [
   },
   {
     slug: "astrolens",
-    title: "AstroLens",
+    title: "AstroLens (Personal project)",
     tagline: "NASA's astronomy picture of the day",
     description:
       "A web app displaying daily space images and information using NASA's Astronomy Picture of the Day API.",
@@ -75,7 +75,7 @@ export const projects = [
   },
   {
     slug: "codeflow-ai",
-    title: "CodeFlow AI",
+    title: "CodeFlow AI (Personal project)",
     tagline: "Learn programming, interactively",
     description:
       "An interactive coding platform for learning programming concepts, roadmaps, and data structures, and for solving practice problems.",

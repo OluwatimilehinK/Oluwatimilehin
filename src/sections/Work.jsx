@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, LayoutList, Rows3 } from "lucide-react";
 import { projects } from "@/data/content";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
@@ -208,6 +209,79 @@ const Gallery = ({ project }) => {
   );
 };
 
+// Collapsed view: one line per project. Hovering a row dims the others and slides a
+// preview card (title, tagline, screenshot) to sit beside it, on wide screens.
+const WorkList = () => {
+  const [hovered, setHovered] = useState(null);
+
+  const p = hovered === null ? null : projects[hovered];
+  const first = p && (typeof p.images[0] === "string" ? p.images[0] : p.images[0].src);
+
+  return (
+    <div className="relative w-full" onMouseLeave={() => setHovered(null)}>
+      <Stagger as="ul" stagger={0.05} className="flex w-full flex-col gap-1">
+        {projects.map((proj, i) => {
+          const dim = hovered !== null && hovered !== i;
+          return (
+            <StaggerItem
+              as="li"
+              key={proj.slug}
+              onMouseEnter={() => setHovered(i)}
+              onFocus={() => setHovered(i)}
+            >
+              <a
+                href={proj.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center gap-3 py-2.5 transition-opacity duration-300 ${dim ? "opacity-35" : ""}`}
+              >
+                <span className="dashed-underline shrink-0 font-semibold">{proj.title}</span>
+                <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                <span className="hidden shrink-0 text-muted-foreground sm:inline">{proj.tags[0]}</span>
+              </a>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
+
+      {/* Preview card: stays centred beside the list; only its content changes */}
+      <div className="pointer-events-none absolute left-[640px] top-1/2 hidden w-[min(380px,calc(50vw-305px-56px))] -translate-y-1/2 min-[1280px]:block">
+      <AnimatePresence>
+        {p && (
+          <motion.div
+            key="preview"
+            aria-hidden="true"
+            initial={{ opacity: 0, x: -16, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -16, scale: 0.96 }}
+            transition={{ type: "spring", stiffness: 260, damping: 30 }}
+            className="origin-left overflow-hidden rounded-[28px] bg-card"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={p.slug}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25 }}
+              >
+                <div className="px-5 py-4">
+                  <p className="font-semibold">{p.title}</p>
+                  <p className="text-[14px] leading-5 text-muted-foreground">{p.tagline}</p>
+                </div>
+                <div className="aspect-[16/10] overflow-hidden rounded-[28px] bg-white">
+                  <img src={first} alt="" className="h-full w-full object-cover object-top" />
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
 const Work = () => {
   const [active, setActive] = useState(0);
   const [listMode, setListMode] = useState(false);
@@ -246,24 +320,7 @@ const Work = () => {
       </div>
 
       {listMode ? (
-        <Stagger as="ul" stagger={0.05} className="w-full divide-y divide-border border-y border-border">
-          {projects.map((p) => (
-            <StaggerItem as="li" key={p.slug}>
-              <a
-                href={p.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-6 py-4"
-              >
-                <span className="min-w-0">
-                  <span className="font-semibold">{p.title}</span>{" "}
-                  <span className="text-muted-foreground">{p.tagline}</span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <WorkList />
       ) : (
         <div ref={rowsRef} className="relative flex w-full flex-col gap-20">
           <Counter active={active} />
