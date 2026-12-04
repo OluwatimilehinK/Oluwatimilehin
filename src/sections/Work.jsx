@@ -215,7 +215,6 @@ const WorkList = () => {
   const [hovered, setHovered] = useState(null);
 
   const p = hovered === null ? null : projects[hovered];
-  const first = p && (typeof p.images[0] === "string" ? p.images[0] : p.images[0].src);
 
   return (
     <div className="relative w-full" onMouseLeave={() => setHovered(null)}>
@@ -269,8 +268,9 @@ const WorkList = () => {
                   <p className="font-semibold">{p.title}</p>
                   <p className="text-[14px] leading-5 text-muted-foreground">{p.tagline}</p>
                 </div>
-                <div className="aspect-[16/10] overflow-hidden rounded-[28px] bg-white">
-                  <img src={first} alt="" className="h-full w-full object-cover object-top" />
+                {/* same laptop / tablet / phone mockup as the gallery view */}
+                <div className="relative -mt-4 aspect-[610/400] w-full">
+                  <Device image={p.images[0]} />
                 </div>
               </motion.div>
             </AnimatePresence>
