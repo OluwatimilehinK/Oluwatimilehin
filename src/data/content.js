@@ -87,14 +87,14 @@ export const projects = [
 ];
 
 export const experiences = [
-  {
-    period: "2025 — 2026",
-    role: "Intern Frontend Engineer",
-    company: "Trinixbyte Solutions Limited",
-    description:
-      "Interning as a frontend engineer, gaining hands-on experience with modern web technologies and contributing to real-world projects.",
-    current: true,
-  },
+  // {
+  //   period: "2025 — 2026",
+  //   role: "Intern Frontend Engineer",
+  //   company: "Trinixbyte Solutions Limited",
+  //   description:
+  //     "Interning as a frontend engineer, gaining hands-on experience with modern web technologies and contributing to real-world projects.",
+  //   current: true,
+  // },
   {
     period: "2020 — 2022",
     role: "Frontend Instructor",
