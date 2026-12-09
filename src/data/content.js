@@ -21,7 +21,7 @@ export const socials = [
 export const projects = [
   {
     slug: "Brain Build",
-    title: "Brain Build",
+    title: "Brain Build (Personal project)",
     tagline: "Live trivia for any crowd",
     description:
       "Brain Build is an interactive trivia game that lets players compete against friends in real-time multiplayer sessions or challenge AI opponents in solo mode. Built with Next.js and Supabase, it features live score updates, countdown timers, randomised questions, and a live leaderboard for an engaging gaming experience.",
@@ -29,7 +29,6 @@ export const projects = [
     tags: ["Next.js", "Tailwind CSS", "supabase"],
     link: "https://brain-build-tawny.vercel.app/",
     github: "https://github.com/OluwatimilehinK/Graduation-trivia",
-
   },
   {
     slug: "tirlun-ai",
